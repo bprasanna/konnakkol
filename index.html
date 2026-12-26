@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>கொன்னக்கோல் அட்டைகள்</title>
-<meta name="claude:search" content="Tamil flashcards for mridangam konnakol practice on a phone. Each card is a drawn mridangam head: the black patch shows a mnemonic, and a tap turns the drum over to show the solkattu beat by beat. Long phrases sit on the drum's wooden barrel. Swipe between cards, filter by jati (3, 4, 5, 7, 9), shuffle, and mark cards to practise again. Each jati has its own bright silk colour. Also: solkattu flash cards, rhythm syllable deck.">
+<meta name="claude:search" content="Tamil flashcards for mridangam konnakol practice on a phone. Each card is a drawn mridangam head: the black patch shows a mnemonic, and a tap turns the drum over to show the solkattu beat by beat. Long phrases sit on a rounded card with a veena, sound ripples and notes behind them. Swipe between cards, filter by jati (3, 4, 5, 7, 9), shuffle, and mark cards to practise again. Each jati has its own bright silk colour. Also: solkattu flash cards, rhythm syllable deck.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@500;700&family=Baloo+Thambi+2:wght@800&display=swap">
 <style>
 /* Each card is a mridangam: black sōru head in front, pale toppi head behind. Field colour = jati. */
@@ -58,13 +58,14 @@ header:has(#jati[hidden])~#deck{--top:84px}
 .drum{position:relative;display:block;width:min(93cqw,72cqh,540px);aspect-ratio:1;border-radius:50%;container-type:inline-size;flex:none}
 .drum::before{content:"";position:absolute;inset:0;border-radius:50%;background:color-mix(in srgb,var(--f) 62%,#000);transform:translate(2.5%,4%)}
 .drum svg{position:absolute;inset:0;width:100%;height:100%}
-.drum.long{width:min(95cqw,66cqh,480px);aspect-ratio:5/6;border-radius:40px}
-.drum.long::before{display:none}
-.drum.long svg{overflow:visible}
+.drum.long{width:min(93cqw,62cqh,480px);aspect-ratio:40/51}
+.drum.long,.drum.long::before,.long .pic{border-radius:8.5%/6.67%}
+.drum.long::before{transform:translate(2.2%,2.4%)}
+.long .pic{overflow:hidden}
 .pic{position:absolute;inset:0}
-.long .face b{top:3.4cqw}
+.long .face b{top:-6.6cqw;width:max-content}
 .drum.long .a b span{line-height:1.62}
-.long .b b{gap:.42em}
+.long .b b{gap:.32em}
 .long .b .two{grid-template-columns:auto auto;column-gap:1.1em;justify-items:start}
 .face{position:absolute;inset:0;display:grid;place-items:center}
 .drum:not(.back) .b,.drum.back .a{visibility:hidden}
@@ -116,7 +117,7 @@ const NAME={3:'திஸ்ரம்',4:'சதுஸ்ரம்',5:'கண்�
 const $=i=>document.getElementById(i),deck=$('deck'),calm=matchMedia('(prefers-reduced-motion:reduce)');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const plain=c=>c.f.replace(/\s*\|\s*/g,' ');
-const LONG=8.500; /* text under 8.5% of the drum's width moves to the barrel */
+const LONG=8.500; /* text under 8.5% of the drum's width moves to the rounded card */
 let marks=new Set(),jati=0,only=false,mixed=null,list=[],cur=0,goal=0,timer;
 try{marks=new Set(JSON.parse(localStorage.getItem('konnakol-marks'))||[])}catch(e){}
 for(const c of CARDS)if(c.was&&marks.delete(c.was))marks.add(plain(c));
@@ -125,14 +126,23 @@ const rim=`<circle cx="200" cy="200" r="198" fill="#4a2410"/><circle cx="200" cy
 const front=`<svg viewBox="0 0 400 400" aria-hidden="true"><defs><radialGradient id="soru" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#3a3336"/><stop offset="1" stop-color="#0e0b0d"/></radialGradient></defs>${rim}<circle cx="200" cy="200" r="178" fill="#ecd3a2"/><circle cx="200" cy="200" r="161" fill="none" stroke="#c39a5c" stroke-width="12" stroke-dasharray="1.500 19.570"/><circle cx="200" cy="200" r="153" fill="#f7e8c8"/><circle cx="200" cy="200" r="153" fill="none" stroke="#b98d50" stroke-width="1.500"/><circle cx="200" cy="200" r="139" fill="url(#soru)"/><g fill="none" stroke="#fff" stroke-opacity=".07"><circle cx="200" cy="200" r="131"/><circle cx="200" cy="200" r="122"/><circle cx="200" cy="200" r="112"/></g><path d="M88 158A120 120 0 0 1 158 88" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="4" stroke-linecap="round"/></svg>`;
 const back=`<svg viewBox="0 0 400 400" aria-hidden="true">${rim}<circle cx="200" cy="200" r="178" fill="#dfbf86"/><circle cx="200" cy="200" r="178" fill="none" stroke="#b98d50" stroke-width="1.500"/><circle cx="200" cy="200" r="163" fill="#fff6e0"/><path d="M58 150A150 150 0 0 1 150 58" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>`;
 
-/* The barrel, standing upright, for phrases too long for a round head. side(a) runs down the wood at a (-1 left edge, 1 right edge). */
-const side=(a,up)=>{const q=[];for(let i=0;i<=24;i++){const t=i/24,w=(1-t)*152+t*160+34*Math.sin(Math.PI*t**1.15),e=Math.sqrt(1-a*a);q.push((200+a*w).toFixed(1)+' '+((1-t)*(40+30*e)+t*(436+30*e)).toFixed(1))}return(up?q.reverse():q).join('L')};
-const barrel=(wood,grain,head)=>{const body=`M${side(-1)}Q200 496 ${side(1,1)}Z`,ln=(a,s)=>`<path d="M${side(a)}" ${s}/>`,both=(l,s)=>l.map(a=>ln(a,s)+ln(-a,s)).join('');
-  const rope=(d,w)=>`<path d="${d}" stroke="#4a2410" stroke-width="${w+7}"/><path d="${d}" stroke="#c98a45" stroke-width="${w}" stroke-dasharray="12 5"/><path d="${d}" stroke="#7a431c" stroke-width="2.500" stroke-dasharray="8 9"/>`;
-  return `<svg viewBox="0 0 400 480" aria-hidden="true"><defs><linearGradient id="${grain.slice(1)}w"><stop offset="0" stop-color="${wood[2]}"/><stop offset=".3" stop-color="${wood[0]}"/><stop offset=".62" stop-color="${wood[1]}"/><stop offset="1" stop-color="${wood[2]}"/></linearGradient></defs><path d="${body}" transform="translate(11 15)" fill="#000" fill-opacity=".36"/><path d="${body}" fill="url(#${grain.slice(1)}w)"/><g fill="none" stroke="${grain}" stroke-opacity=".28" stroke-width="1.500">${both([.12,.31,.5,.69],'')}</g><g fill="none" stroke-linecap="round">${both([.86,.94,.99],'stroke="#2a1206" stroke-opacity=".55" stroke-width="9"')}${both([.86,.94,.99],'stroke="#ecd3a2" stroke-width="5"')}</g><g fill="none">${rope('M44 438Q200 494 356 438',14)}</g><ellipse cx="200" cy="50" rx="157" ry="31" fill="#4a2410"/><ellipse cx="200" cy="40" rx="157" ry="31" fill="#4a2410"/><g fill="none">${rope('M50 40A150 26 0 0 0 350 40A150 26 0 0 0 50 40',9)}</g><ellipse cx="200" cy="39" rx="140" ry="20" fill="#ecd3a2"/>${head}</svg>`};
+/* The rounded card for phrases too long for a round head: strings and notes above, a veena below, its sound rippling out behind the text. */
+const wave=(x,k)=>54+k*9+(7+k*2)*Math.sin(x/62+k*.22)-x*.03;
+const panel=(bg,line,wood,edge,tint)=>{
+  const str=[0,1,2,3,4].map(k=>{const q=[];for(let x=-10;x<=410;x+=10)q.push(x+' '+wave(x,k).toFixed(1));return`<path d="M${q.join('L')}"/>`}).join('');
+  const note=(x,k,two)=>{const y=wave(x,k),e=(X,Y)=>`<ellipse cx="${X}" cy="${Y}" rx="8.500" ry="6.300" transform="rotate(-22 ${X} ${Y})"/>`;
+    return two?e(x,y)+e(x+30,y-5)+`<path d="M${x+5.5} ${y-2}h3v-32h-3zM${x+35.5} ${y-7}h3v-32h-3zM${x+5.5} ${y-36}l33-5v8l-33 5z"/>`:e(x,y)+`<path d="M${x+5.5} ${y-2}h3v-24c9 3 12 10 8 19 10-14 1-22-8-32h-3z"/>`};
+  const rip=[70,96,124,154,186,220,256,294,334,376,420].map((q,i)=>`<circle cx="322" cy="430" r="${q}" stroke-opacity="${(.34-i*.022).toFixed(2)}"/>`).join('');
+  const fret=[...Array(15)].map((_,i)=>{const x=134+i*12-i*i*.12;return`<path d="M${x.toFixed(1)} ${(368+(x-84)*.062).toFixed(1)}v15"/>`}).join('');
+  return `<svg viewBox="0 0 400 510" aria-hidden="true"><rect width="400" height="510" fill="${bg}"/><g fill="none" stroke="${line}" stroke-width="2">${rip}</g><g fill="none" stroke="${line}" stroke-opacity=".6" stroke-width="1.500">${str}</g><g fill="${tint}">${note(52,3)}${note(196,2,1)}${note(330,3)}</g>
+<g transform="translate(0 32)"><circle cx="126" cy="412" r="29" fill="${wood}"/><path d="M106 398a24 24 0 0 1 17-11" fill="none" stroke="${edge}" stroke-width="3" stroke-linecap="round"/>
+<path d="M92 364C58 356 28 366 23 396c-3 18 16 25 25 13 6-9-2-18-10-13 4-13 26-15 54-9z" fill="${wood}" stroke="${edge}" stroke-width="2"/>
+<g stroke="${edge}" stroke-width="3.500" stroke-linecap="round"><path d="M84 364l-3-15M100 365l-2-15M116 366l-1-15"/></g><g fill="${edge}"><circle cx="80.500" cy="347" r="5"/><circle cx="97.500" cy="348" r="5"/><circle cx="115" cy="349" r="5"/></g>
+<path d="M84 365L300 379V402L84 385Z" fill="${wood}" stroke="${edge}" stroke-width="2"/><g stroke="${edge}" stroke-width="2.400">${fret}</g>
+<circle cx="322" cy="398" r="54" fill="${wood}" stroke="${edge}" stroke-width="3"/><circle cx="322" cy="398" r="44" fill="none" stroke="${edge}" stroke-width="1.500"/><g fill="${edge}"><circle cx="318" cy="370" r="5"/><circle cx="318" cy="426" r="5"/><rect x="333" y="378" width="7" height="38" rx="3"/></g>
+<g stroke="${edge}" stroke-width="1.200"><path d="M88 370L352 389M88 375L352 395M88 380L352 402"/></g></g></svg>`};
 const PIC={round:[front,back],
- long:[barrel(['#7c3d1b','#652e13','#3b1808'],'#2a1005','<ellipse cx="200" cy="39" rx="118" ry="15.500" fill="#f7e8c8"/><ellipse cx="200" cy="39" rx="78" ry="10" fill="#17110f"/>'),
-  barrel(['#ffe3a6','#f7cf85','#c98f45'],'#a8702c','<ellipse cx="200" cy="39" rx="122" ry="16" fill="#fff6e0"/>')]};
+ long:[panel('#1a1012','#e0a94f','#7c3d1b','#e9b862','#e9b862'),panel('#fff3d8','#c08a4a','#b86a30','#5a2a10','var(--f)')]};
 
 const rows=b=>b.split('|').map(r=>'<span class="row">'+r.trim().split(/\s+/).map(s=>/^[,;]+$/.test(s)?'<i class="rest">&nbsp;</i>':`<i>${esc(s)}</i>`).join('')+'</span>').join('');
 const card=c=>`<section class="card j${c.j}"><div class="in"><button class="drum" aria-label="${esc(plain(c))}"><span class="face a"><span class="pic">${front}</span><b>${esc(plain(c))}</b></span><span class="face b"><span class="pic">${back}</span><b>${rows(c.b)}</b></span></button><p class="cap"><strong>${NAME[c.j]} · ${c.n}${c.s?'<small> மாதிரி</small>':''}</strong><span class="hint">சொற்கட்டைப் பார்க்கத் தட்டுங்கள்</span></p></div></section>`;
@@ -140,8 +150,8 @@ const card=c=>`<section class="card j${c.j}"><div class="in"><button class="drum
 /* Sizes are in % of the drum (cqw), so one measurement holds at every screen size. */
 const size=(el,room,max)=>{el.style.fontSize='10cqw';const o=el.getBoundingClientRect(),y=(o.top+o.bottom)/2,box=el.parentNode.getBoundingClientRect();let r=1;
   for(const l of el.children){const q=l.getBoundingClientRect();r=Math.max(r,Math.hypot(q.width/2,Math.max(y-q.top,q.bottom-y)))}
-  /* round head: every line fits the circle at its own height; barrel: the clear wood between the straps */
-  return Math.min(max,el.closest('.long')?10*Math.min((el.matches('.two')?.71:.77)*box.width/o.width,.7*box.height/o.height):5*room*box.width/r)};
+  /* round head: every line fits the circle at its own height; rounded card: the space between the strings and the veena */
+  return Math.min(max,el.closest('.long')?10*Math.min(.85*box.width/o.width,.54*box.height/o.height):5*room*box.width/r)};
 const lines=l=>l.map(s=>`<span>${esc(s.trim())}</span>`).join('');
 const fit=()=>deck.querySelectorAll('.drum').forEach((d,k)=>{
   const a=d.querySelector('.a b'),b=d.querySelector('.b b'),f=list[k].f,w=f.trim().split(/\s+/),ways=[];
