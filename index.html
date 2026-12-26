@@ -112,12 +112,16 @@ const CARDS=[
  {f:'தகிடதி',b:'த ரி கி ட',j:4,n:4},
  {f:'த கி ட தி | நம் தொம் தொம் தீ | நம் தா கிட | கிட தக',was:'த கி ட தி நம் தொம் தொம் தி நம் தா கிட கிட தக',b:'த ரி கி ட | த க தி ன | த க த ரி | கி ட த க',j:4,n:16},
  {f:'கிடதக | நம் தொம் தொம் தீ | நம்தா கிட | கிட தக',b:'கி ட த க | த க தி ன | த க த ரி | கி ட த க',j:4,n:16},
+ {f:'தா கிட | கிட தக | நம்தா கிட | கிட தக',b:'தா , கி ட | கி ட த க | த க த ரி | கி ட த க',j:4,n:16},
+ {f:'தீ கிட | கிட தக | நம்தா கிட | கிட தக',b:'தீ , கி ட | கி ட த க | த க த ரி | கி ட த க',j:4,n:16},
+ {f:'தொம் கிட | கிட தக | நம்தா கிட | கிட தக',b:'தொம் , கி ட | கி ட த க | த க த ரி | கி ட த க',j:4,n:16},
+ {f:'நம் கிட | கிட தக | நம்தா கிட | கிட தக',b:'நம் , கி ட | கி ட த க | த க த ரி | கி ட த க',j:4,n:16},
 ];
 const NAME={3:'திஸ்ரம்',4:'சதுஸ்ரம்',5:'கண்டம்',7:'மிஸ்ரம்',9:'சங்கீர்ணம்'};
 const $=i=>document.getElementById(i),deck=$('deck'),calm=matchMedia('(prefers-reduced-motion:reduce)');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const plain=c=>c.f.replace(/\s*\|\s*/g,' ');
-const LONG=8.500; /* text under 8.5% of the drum's width moves to the rounded card */
+const LONG=10; /* text under 10% of the drum's width moves to the rounded card */
 let marks=new Set(),jati=0,only=false,mixed=null,list=[],cur=0,goal=0,timer;
 try{marks=new Set(JSON.parse(localStorage.getItem('konnakol-marks'))||[])}catch(e){}
 for(const c of CARDS)if(c.was&&marks.delete(c.was))marks.add(plain(c));
@@ -134,7 +138,7 @@ const panel=(bg,line,wood,edge,tint)=>{
     return two?e(x,y)+e(x+30,y-5)+`<path d="M${x+5.5} ${y-2}h3v-32h-3zM${x+35.5} ${y-7}h3v-32h-3zM${x+5.5} ${y-36}l33-5v8l-33 5z"/>`:e(x,y)+`<path d="M${x+5.5} ${y-2}h3v-24c9 3 12 10 8 19 10-14 1-22-8-32h-3z"/>`};
   const rip=[70,96,124,154,186,220,256,294,334,376,420].map((q,i)=>`<circle cx="322" cy="430" r="${q}" stroke-opacity="${(.34-i*.022).toFixed(2)}"/>`).join('');
   const fret=[...Array(15)].map((_,i)=>{const x=134+i*12-i*i*.12;return`<path d="M${x.toFixed(1)} ${(368+(x-84)*.062).toFixed(1)}v15"/>`}).join('');
-  return `<svg viewBox="0 0 400 510" aria-hidden="true"><rect width="400" height="510" fill="${bg}"/><g fill="none" stroke="${line}" stroke-width="2">${rip}</g><g fill="none" stroke="${line}" stroke-opacity=".6" stroke-width="1.500">${str}</g><g fill="${tint}">${note(52,3)}${note(196,2,1)}${note(330,3)}</g>
+  return `<svg viewBox="0 0 400 510" aria-hidden="true"><rect width="400" height="510" fill="${bg}"/><g fill="none" stroke="${line}" stroke-width="2">${rip}</g><g fill="none" stroke="${line}" stroke-opacity=".6" stroke-width="1.500">${str}</g><g fill="${tint}">${note(34,3)}${note(196,2,1)}${note(330,3)}</g>
 <g transform="translate(0 32)"><circle cx="126" cy="412" r="29" fill="${wood}"/><path d="M106 398a24 24 0 0 1 17-11" fill="none" stroke="${edge}" stroke-width="3" stroke-linecap="round"/>
 <path d="M92 364C58 356 28 366 23 396c-3 18 16 25 25 13 6-9-2-18-10-13 4-13 26-15 54-9z" fill="${wood}" stroke="${edge}" stroke-width="2"/>
 <g stroke="${edge}" stroke-width="3.500" stroke-linecap="round"><path d="M84 364l-3-15M100 365l-2-15M116 366l-1-15"/></g><g fill="${edge}"><circle cx="80.500" cy="347" r="5"/><circle cx="97.500" cy="348" r="5"/><circle cx="115" cy="349" r="5"/></g>
