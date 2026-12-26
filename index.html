@@ -141,15 +141,15 @@ const back=`<svg viewBox="0 0 400 400" aria-hidden="true">${rim}<circle cx="200"
 
 /* The rounded card for phrases too long for a round head: strings and notes above, the mridangam head below, its sound rippling out behind the text. */
 const wave=(x,k)=>54+k*9+(7+k*2)*Math.sin(x/62+k*.22)-x*.03;
-const panel=(bg,line,tint)=>{
+const panel=(bg,line,head,tint)=>{
   const str=[0,1,2,3,4].map(k=>{const q=[];for(let x=-10;x<=410;x+=10)q.push(x+' '+wave(x,k).toFixed(1));return`<path d="M${q.join('L')}"/>`}).join('');
   const note=(x,k,two)=>{const y=wave(x,k),e=(X,Y)=>`<ellipse cx="${X}" cy="${Y}" rx="8.500" ry="6.300" transform="rotate(-22 ${X} ${Y})"/>`;
     return two?e(x,y)+e(x+30,y-5)+`<path d="M${x+5.5} ${y-2}h3v-32h-3zM${x+35.5} ${y-7}h3v-32h-3zM${x+5.5} ${y-36}l33-5v8l-33 5z"/>`:e(x,y)+`<path d="M${x+5.5} ${y-2}h3v-24c9 3 12 10 8 19 10-14 1-22-8-32h-3z"/>`};
   const rip=[...Array(13)].map((_,i)=>`<circle cx="200" cy="486" r="${128+i*27+i*i*.6}" stroke-opacity="${(.36-i*.022).toFixed(2)}"/>`).join('');
   return `<svg viewBox="0 0 400 510" aria-hidden="true"><rect width="400" height="510" fill="${bg}"/><g fill="none" stroke="${line}" stroke-width="2">${rip}</g><g fill="none" stroke="${line}" stroke-opacity=".6" stroke-width="1.500">${str}</g><g fill="${tint}">${note(34,3)}${note(196,2,1)}${note(330,3)}</g>
-<circle cx="207" cy="494" r="107" fill="#3a1606" fill-opacity=".32"/>${front.replace('<svg','<svg x="93" y="379" width="214" height="214"')}</svg>`};
+<circle cx="207" cy="494" r="107" fill="#3a1606" fill-opacity=".32"/>${head.replace('<svg','<svg x="93" y="379" width="214" height="214"')}</svg>`};
 const PIC={round:[front,back],
- long:[panel('#1a1012','#e0a94f','#e9b862'),panel('#fff3d8','#c08a4a','var(--f)')]};
+ long:[panel('#1a1012','#e0a94f',back,'#e9b862'),panel('#fff3d8','#c08a4a',front,'var(--f)')]};
 
 const beats=g=>'<span class="grp">'+g.trim().split(/\s+/).map(s=>/^[,;]+$/.test(s)?'<i class="rest">&nbsp;</i>':`<i>${esc(s)}</i>`).join('')+'</span>';
 const rows=b=>b.split('||').map((part,k)=>part.split('|').map((r,i)=>`<span class="row${k&&!i?' new':''}">${r.split('/').map(beats).join('')}</span>`).join('')).join('');
