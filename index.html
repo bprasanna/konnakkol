@@ -103,21 +103,23 @@ nav button:disabled{opacity:.35}
 <script>
 {
 /* f = நினைவுச் சொல் (front), b = சொற்கட்டு (back): a space parts beats, | starts a new row on either side, a comma is a கார்வை.
-   j = jati colour (3 4 5 7 9), n = count, s = stand-in sample. */
+   j = jati colour (3 4 5 7 9), n = count.
+   was = the earlier front text of a corrected card, so a saved mark follows it. */
 const CARDS=[
  {f:'தொம்கிட தொம்கிட கிட',b:'கி ட த க | த ரி கி ட',j:4,n:8},
  {f:'நம் தா கிட கிட தக',b:'த க த ரி | கி ட த க',j:4,n:8},
  {f:'தகிடதி',b:'த ரி கி ட',j:4,n:4},
- {f:'த கி ட தி | நம் தொம் தொம் தி | நம் தா கிட | கிட தக',b:'த ரி கி ட | த க தி ன | த க த ரி | கி ட த க',j:4,n:16},
+ {f:'த கி ட தி | நம் தொம் தொம் தீ | நம் தா கிட | கிட தக',was:'த கி ட தி நம் தொம் தொம் தி நம் தா கிட கிட தக',b:'த ரி கி ட | த க தி ன | த க த ரி | கி ட த க',j:4,n:16},
  {f:'கிடதக | நம் தொம் தொம் தீ | நம்தா கிட | கிட தக',b:'கி ட த க | த க தி ன | த க த ரி | கி ட த க',j:4,n:16},
 ];
 const NAME={3:'திஸ்ரம்',4:'சதுஸ்ரம்',5:'கண்டம்',7:'மிஸ்ரம்',9:'சங்கீர்ணம்'};
 const $=i=>document.getElementById(i),deck=$('deck'),calm=matchMedia('(prefers-reduced-motion:reduce)');
-const plain=c=>c.f.replace(/\s*\|\s*/g,' ');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const plain=c=>c.f.replace(/\s*\|\s*/g,' ');
 const LONG=8.500; /* text under 8.5% of the drum's width moves to the barrel */
 let marks=new Set(),jati=0,only=false,mixed=null,list=[],cur=0,goal=0,timer;
 try{marks=new Set(JSON.parse(localStorage.getItem('konnakol-marks'))||[])}catch(e){}
+for(const c of CARDS)if(c.was&&marks.delete(c.was))marks.add(plain(c));
 
 const rim=`<circle cx="200" cy="200" r="198" fill="#4a2410"/><circle cx="200" cy="200" r="188" fill="none" stroke="#c98a45" stroke-width="15" stroke-dasharray="13 5.500"/><circle cx="200" cy="200" r="188" fill="none" stroke="#7a431c" stroke-width="3" stroke-dasharray="9 9.500"/>`;
 const front=`<svg viewBox="0 0 400 400" aria-hidden="true"><defs><radialGradient id="soru" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#3a3336"/><stop offset="1" stop-color="#0e0b0d"/></radialGradient></defs>${rim}<circle cx="200" cy="200" r="178" fill="#ecd3a2"/><circle cx="200" cy="200" r="161" fill="none" stroke="#c39a5c" stroke-width="12" stroke-dasharray="1.500 19.570"/><circle cx="200" cy="200" r="153" fill="#f7e8c8"/><circle cx="200" cy="200" r="153" fill="none" stroke="#b98d50" stroke-width="1.500"/><circle cx="200" cy="200" r="139" fill="url(#soru)"/><g fill="none" stroke="#fff" stroke-opacity=".07"><circle cx="200" cy="200" r="131"/><circle cx="200" cy="200" r="122"/><circle cx="200" cy="200" r="112"/></g><path d="M88 158A120 120 0 0 1 158 88" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="4" stroke-linecap="round"/></svg>`;
