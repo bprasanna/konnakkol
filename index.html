@@ -124,6 +124,7 @@ const CARDS=[
  {f:'நம்தீ நம்தீ | நம் தொம் தொம் தீ | நம்தா கிட | கிட தக',b:'த ரி கி ட | த க தி ன | த க த ரி | கி ட த க',j:4,n:16},
  {f:'தகிடதி | தொம்தொம் நம்நம் | தொம் நம்நம் | தொம்தொம் நம்நம்',b:'த ரி கி ட | கு கு த ரி | தொம் , த ரி | கு கு த ரி',j:4,n:16},
  {f:'நம்-தக | நம்தா கிட கிட தக || நம்-தக | நம்தா கிட கிட தக || நம்தா கிட கிட தக',b:'தாங் , கி ட | த க த ரி / கி ட த க || தாங் , கி ட | த க த ரி / கி ட த க || த க த ரி / கி ட த க',j:4,n:32},
+ {f:'தொம்நம் தகிடதி || தொம்நம் தகிடதி || தகிடதி',b:'தி மி / த ரி கி ட || தி மி / த ரி கி ட || த ரி கி ட',j:4,n:16},
 ];
 const NAME={3:'திஸ்ரம்',4:'சதுஸ்ரம்',5:'கண்டம்',7:'மிஸ்ரம்',9:'சங்கீர்ணம்'};
 const $=i=>document.getElementById(i),deck=$('deck'),calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -172,7 +173,7 @@ const fit=()=>deck.querySelectorAll('.drum').forEach((d,k)=>{
   else for(let n=1;n<=w.length;n++){const per=Math.ceil(w.length/n),l=[];for(let i=0;i<w.length;i+=per)l.push(w.slice(i,i+per).join(' '));ways.push(l)}
   const set=long=>{d.classList.toggle('long',long);d.querySelectorAll('.pic').forEach((p,i)=>p.innerHTML=PIC[long?'long':'round'][i]);let best=[0,''];
     for(const l of ways){a.innerHTML=lines(l);const s=size(a,.67,long?14:17);if(s>best[0])best=[s,a.innerHTML]}
-    a.innerHTML=best[1];a.style.fontSize=best[0]+'cqw';const pair=list[k].b.includes('/');b.classList.toggle('two',long&&!pair&&b.children.length>5);b.classList.toggle('pair',pair);const s=size(b,.77,long?13:15);b.style.fontSize=s+'cqw';return Math.min(best[0],s)};
+    a.innerHTML=best[1];a.style.fontSize=best[0]+'cqw';const pair=list[k].b.includes('/');b.classList.toggle('two',long&&!pair&&b.children.length>5);b.classList.toggle('pair',list[k].b.split('||').some(p=>p.includes('|')&&p.includes('/')));const s=size(b,.77,long?13:15);b.style.fontSize=s+'cqw';return Math.min(best[0],s)};
   if(set(false)<LONG)set(true)});
 
 const save=()=>{try{localStorage.setItem('konnakol-marks',JSON.stringify([...marks]))}catch(e){}};
