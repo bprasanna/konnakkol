@@ -62,6 +62,8 @@ header:has(#jati[hidden])~#deck{--top:84px}
 .drum.long,.drum.long::before,.long .pic{border-radius:8.5%/6.67%}
 .drum.long::before{transform:translate(2.2%,2.4%)}
 .long .pic{overflow:hidden}
+.drum.long .a b .new{margin-top:.5em}
+.drum.long .a b span:nth-last-child(n+5),.drum.long .a b span:nth-last-child(n+5)~span{line-height:1.36}
 .pic{position:absolute;inset:0}
 .long .face b{top:-6.6cqw;width:max-content}
 .drum.long .a b span{line-height:1.62}
@@ -73,7 +75,10 @@ header:has(#jati[hidden])~#deck{--top:84px}
 .a b span{display:block;width:fit-content;margin:0 auto}
 .a b span:nth-last-child(n+4),.a b span:nth-last-child(n+4)~span{line-height:1.42}
 .b b{position:relative;font:800 10cqw/1.25 var(--say);color:var(--dark);display:grid;gap:.22em;justify-items:center}
-.row{display:flex;gap:.42em}
+.row{display:flex;gap:1.05em}
+.grp{display:flex;gap:.42em}
+.b .pair{justify-items:start}
+.b .new{margin-top:.34em}
 .row i{font-style:normal;display:grid;justify-items:center;min-width:.72em;white-space:nowrap}
 .row i::after{content:"";width:.2em;height:.2em;border-radius:50%;background:var(--f);margin-top:.02em}
 .row i:first-child::after{width:.56em;border-radius:.1em}
@@ -103,7 +108,7 @@ nav button:disabled{opacity:.35}
 
 <script>
 {
-/* f = நினைவுச் சொல் (front), b = சொற்கட்டு (back): a space parts beats, | starts a new row on either side, a comma is a கார்வை.
+/* f = நினைவுச் சொல் (front), b = சொற்கட்டு (back): a space parts beats, | starts a new row and || a new part of the phrase on either side, / sets two groups in one row, a comma is a கார்வை.
    j = jati colour (3 4 5 7 9), n = count.
    was = the earlier front text of a corrected card, so a saved mark follows it. */
 const CARDS=[
@@ -118,11 +123,12 @@ const CARDS=[
  {f:'நம் கிட | கிட தக | நம்தா கிட | கிட தக',b:'நம் , கி ட | கி ட த க | த க த ரி | கி ட த க',j:4,n:16},
  {f:'நம்தீ நம்தீ | நம் தொம் தொம் தீ | நம்தா கிட | கிட தக',b:'த ரி கி ட | த க தி ன | த க த ரி | கி ட த க',j:4,n:16},
  {f:'தகிடதி | தொம்தொம் நம்நம் | தொம் நம்நம் | தொம்தொம் நம்நம்',b:'த ரி கி ட | கு கு த ரி | தொம் , த ரி | கு கு த ரி',j:4,n:16},
+ {f:'நம்-தக | நம்தா கிட கிட தக || நம்-தக | நம்தா கிட கிட தக || நம்தா கிட கிட தக',b:'தாங் , கி ட | த க த ரி / கி ட த க || தாங் , கி ட | த க த ரி / கி ட த க || த க த ரி / கி ட த க',j:4,n:32},
 ];
 const NAME={3:'திஸ்ரம்',4:'சதுஸ்ரம்',5:'கண்டம்',7:'மிஸ்ரம்',9:'சங்கீர்ணம்'};
 const $=i=>document.getElementById(i),deck=$('deck'),calm=matchMedia('(prefers-reduced-motion:reduce)');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const plain=c=>c.f.replace(/\s*\|\s*/g,' ');
+const plain=c=>c.f.replace(/\s*\|+\s*/g,' ');
 const LONG=10; /* text under 10% of the drum's width moves to the rounded card */
 let marks=new Set(),jati=0,only=false,mixed=null,list=[],cur=0,goal=0,timer;
 try{marks=new Set(JSON.parse(localStorage.getItem('konnakol-marks'))||[])}catch(e){}
@@ -150,7 +156,8 @@ const panel=(bg,line,wood,edge,tint)=>{
 const PIC={round:[front,back],
  long:[panel('#1a1012','#e0a94f','#7c3d1b','#e9b862','#e9b862'),panel('#fff3d8','#c08a4a','#b86a30','#5a2a10','var(--f)')]};
 
-const rows=b=>b.split('|').map(r=>'<span class="row">'+r.trim().split(/\s+/).map(s=>/^[,;]+$/.test(s)?'<i class="rest">&nbsp;</i>':`<i>${esc(s)}</i>`).join('')+'</span>').join('');
+const beats=g=>'<span class="grp">'+g.trim().split(/\s+/).map(s=>/^[,;]+$/.test(s)?'<i class="rest">&nbsp;</i>':`<i>${esc(s)}</i>`).join('')+'</span>';
+const rows=b=>b.split('||').map((part,k)=>part.split('|').map((r,i)=>`<span class="row${k&&!i?' new':''}">${r.split('/').map(beats).join('')}</span>`).join('')).join('');
 const card=c=>`<section class="card j${c.j}"><div class="in"><button class="drum" aria-label="${esc(plain(c))}"><span class="face a"><span class="pic">${front}</span><b>${esc(plain(c))}</b></span><span class="face b"><span class="pic">${back}</span><b>${rows(c.b)}</b></span></button><p class="cap"><strong>${NAME[c.j]} · ${c.n}${c.s?'<small> மாதிரி</small>':''}</strong><span class="hint">சொற்கட்டைப் பார்க்கத் தட்டுங்கள்</span></p></div></section>`;
 
 /* Sizes are in % of the drum (cqw), so one measurement holds at every screen size. */
@@ -158,14 +165,14 @@ const size=(el,room,max)=>{el.style.fontSize='10cqw';const o=el.getBoundingClien
   for(const l of el.children){const q=l.getBoundingClientRect();r=Math.max(r,Math.hypot(q.width/2,Math.max(y-q.top,q.bottom-y)))}
   /* round head: every line fits the circle at its own height; rounded card: the space between the strings and the veena */
   return Math.min(max,el.closest('.long')?10*Math.min(.85*box.width/o.width,.54*box.height/o.height):5*room*box.width/r)};
-const lines=l=>l.map(s=>`<span>${esc(s.trim())}</span>`).join('');
+const lines=l=>l.map((s,i)=>s.trim()?`<span${i&&!l[i-1].trim()?' class="new"':''}>${esc(s.trim())}</span>`:'').join('');
 const fit=()=>deck.querySelectorAll('.drum').forEach((d,k)=>{
   const a=d.querySelector('.a b'),b=d.querySelector('.b b'),f=list[k].f,w=f.trim().split(/\s+/),ways=[];
   if(f.includes('|'))ways.push(f.split('|'));
   else for(let n=1;n<=w.length;n++){const per=Math.ceil(w.length/n),l=[];for(let i=0;i<w.length;i+=per)l.push(w.slice(i,i+per).join(' '));ways.push(l)}
   const set=long=>{d.classList.toggle('long',long);d.querySelectorAll('.pic').forEach((p,i)=>p.innerHTML=PIC[long?'long':'round'][i]);let best=[0,''];
     for(const l of ways){a.innerHTML=lines(l);const s=size(a,.67,long?14:17);if(s>best[0])best=[s,a.innerHTML]}
-    a.innerHTML=best[1];a.style.fontSize=best[0]+'cqw';b.classList.toggle('two',long&&b.children.length>5);const s=size(b,.77,long?13:15);b.style.fontSize=s+'cqw';return Math.min(best[0],s)};
+    a.innerHTML=best[1];a.style.fontSize=best[0]+'cqw';const pair=list[k].b.includes('/');b.classList.toggle('two',long&&!pair&&b.children.length>5);b.classList.toggle('pair',pair);const s=size(b,.77,long?13:15);b.style.fontSize=s+'cqw';return Math.min(best[0],s)};
   if(set(false)<LONG)set(true)});
 
 const save=()=>{try{localStorage.setItem('konnakol-marks',JSON.stringify([...marks]))}catch(e){}};
