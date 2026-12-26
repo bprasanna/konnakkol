@@ -60,6 +60,8 @@ h1{margin:0;font-size:clamp(17px,4.9vw,24px);white-space:nowrap;font-weight:700;
 .face{position:absolute;inset:0;display:grid;place-items:center}
 .drum:not(.back) .b,.drum.back .a{visibility:hidden}
 .a b{position:relative;font:800 10cqw/1.22 var(--say);color:#ffefcf;white-space:nowrap;text-align:center;padding-top:.12em}
+.a span{display:block;width:fit-content;margin:0 auto}
+.a span:nth-last-child(n+4),.a span:nth-last-child(n+4)~span{line-height:1.42}
 .b b{position:relative;font:800 10cqw/1.25 var(--say);color:var(--dark);display:grid;gap:.22em;justify-items:center}
 .row{display:flex;gap:.42em}
 .row i{font-style:normal;display:grid;justify-items:center;min-width:.72em;white-space:nowrap}
@@ -91,15 +93,17 @@ nav button:disabled{opacity:.35}
 
 <script>
 {
-/* f = நினைவுச் சொல் (front), b = சொற்கட்டு (back): a space parts beats, | starts a new row, a comma is a கார்வை.
+/* f = நினைவுச் சொல் (front), b = சொற்கட்டு (back): a space parts beats, | starts a new row on either side, a comma is a கார்வை.
    j = jati colour (3 4 5 7 9), n = count, s = stand-in sample. */
 const CARDS=[
  {f:'தொம்கிட தொம்கிட கிட',b:'கி ட த க | த ரி கி ட',j:4,n:8},
  {f:'நம் தா கிட கிட தக',b:'த க த ரி | கி ட த க',j:4,n:8},
  {f:'தகிடதி',b:'த ரி கி ட',j:4,n:4},
+ {f:'த கி ட தி | நம் தொம் தொம் தி | நம் தா கிட | கிட தக',b:'த ரி கி ட | த க தி ன | த க த ரி | கி ட த க',j:4,n:16},
 ];
 const NAME={3:'திஸ்ரம்',4:'சதுஸ்ரம்',5:'கண்டம்',7:'மிஸ்ரம்',9:'சங்கீர்ணம்'};
 const $=i=>document.getElementById(i),deck=$('deck'),calm=matchMedia('(prefers-reduced-motion:reduce)');
+const plain=c=>c.f.replace(/\s*\|\s*/g,' ');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let marks=new Set(),jati=0,only=false,mixed=null,list=[],cur=0,goal=0,timer;
 try{marks=new Set(JSON.parse(localStorage.getItem('konnakol-marks'))||[])}catch(e){}
@@ -109,29 +113,33 @@ const front=`<svg viewBox="0 0 400 400" aria-hidden="true"><defs><radialGradient
 const back=`<svg viewBox="0 0 400 400" aria-hidden="true">${rim}<circle cx="200" cy="200" r="178" fill="#dfbf86"/><circle cx="200" cy="200" r="178" fill="none" stroke="#b98d50" stroke-width="1.500"/><circle cx="200" cy="200" r="163" fill="#fff6e0"/><path d="M58 150A150 150 0 0 1 150 58" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>`;
 
 const rows=b=>b.split('|').map(r=>'<span class="row">'+r.trim().split(/\s+/).map(s=>/^[,;]+$/.test(s)?'<i class="rest">&nbsp;</i>':`<i>${esc(s)}</i>`).join('')+'</span>').join('');
-const card=c=>`<section class="card j${c.j}"><div class="in"><button class="drum" aria-label="${esc(c.f)}"><span class="face a">${front}<b>${esc(c.f)}</b></span><span class="face b">${back}<b>${rows(c.b)}</b></span></button><p class="cap"><strong>${NAME[c.j]} · ${c.n}${c.s?'<small> மாதிரி</small>':''}</strong><span class="hint">சொற்கட்டைப் பார்க்கத் தட்டுங்கள்</span></p></div></section>`;
+const card=c=>`<section class="card j${c.j}"><div class="in"><button class="drum" aria-label="${esc(plain(c))}"><span class="face a">${front}<b>${esc(plain(c))}</b></span><span class="face b">${back}<b>${rows(c.b)}</b></span></button><p class="cap"><strong>${NAME[c.j]} · ${c.n}${c.s?'<small> மாதிரி</small>':''}</strong><span class="hint">சொற்கட்டைப் பார்க்கத் தட்டுங்கள்</span></p></div></section>`;
 
 /* Sizes are in % of the drum (cqw), so one measurement holds at every screen size. */
-const size=(el,room,max)=>{el.style.fontSize='10cqw';const w=el.parentNode.clientWidth;return Math.min(max,10*room*w/Math.hypot(el.offsetWidth,el.offsetHeight))};
+const size=(el,room,max)=>{el.style.fontSize='10cqw';const o=el.getBoundingClientRect(),y=(o.top+o.bottom)/2;let r=1; /* each line must fit the circle at its own height */
+  for(const l of el.children){const q=l.getBoundingClientRect();r=Math.max(r,Math.hypot(q.width/2,Math.max(y-q.top,q.bottom-y)))}
+  return Math.min(max,5*room*el.parentNode.getBoundingClientRect().width/r)};
+const lines=l=>l.map(s=>`<span>${esc(s.trim())}</span>`).join('');
 const fit=()=>deck.querySelectorAll('.drum').forEach((d,k)=>{
-  const a=d.querySelector('.a b'),b=d.querySelector('.b b'),w=list[k].f.trim().split(/\s+/);let best=[0,''];
-  for(let n=1;n<=w.length;n++){const per=Math.ceil(w.length/n),l=[];for(let i=0;i<w.length;i+=per)l.push(esc(w.slice(i,i+per).join(' ')));
-    a.innerHTML=l.join('<br>');const s=size(a,.65,17);if(s>best[0])best=[s,a.innerHTML]}
-  a.innerHTML=best[1];a.style.fontSize=best[0]+'cqw';b.style.fontSize=size(b,.76,15)+'cqw'});
+  const a=d.querySelector('.a b'),b=d.querySelector('.b b'),f=list[k].f,w=f.trim().split(/\s+/),ways=[];let best=[0,''];
+  if(f.includes('|'))ways.push(f.split('|'));
+  else for(let n=1;n<=w.length;n++){const per=Math.ceil(w.length/n),l=[];for(let i=0;i<w.length;i+=per)l.push(w.slice(i,i+per).join(' '));ways.push(l)}
+  for(const l of ways){a.innerHTML=lines(l);const s=size(a,.67,17);if(s>best[0])best=[s,a.innerHTML]}
+  a.innerHTML=best[1];a.style.fontSize=best[0]+'cqw';b.style.fontSize=size(b,.77,15)+'cqw'});
 
 const save=()=>{try{localStorage.setItem('konnakol-marks',JSON.stringify([...marks]))}catch(e){}};
 const show=()=>{const c=list[cur];
   document.body.className='j'+(c?c.j:jati||4);
   $('pos').textContent=c?`${cur+1} / ${list.length}`:'0';
   $('num').textContent=marks.size;
-  $('mark').disabled=!c;$('mark').setAttribute('aria-pressed',!!c&&marks.has(c.f));
+  $('mark').disabled=!c;$('mark').setAttribute('aria-pressed',!!c&&marks.has(plain(c)));
   $('prev').disabled=cur<1;$('next').disabled=cur>=list.length-1};
 const draw=()=>{
-  list=(mixed||CARDS).filter(c=>(!jati||c.j===jati)&&(!only||marks.has(c.f)));cur=goal=0;
+  list=(mixed||CARDS).filter(c=>(!jati||c.j===jati)&&(!only||marks.has(plain(c))));cur=goal=0;
   deck.innerHTML=list.length?list.map(card).join(''):`<section class="card j${jati||4}"><div class="in"><p class="none">இங்கே அட்டைகள் இல்லை. ஒரு அட்டையில் “மீண்டும் பயில்” என்பதைத் தட்டினால் அது இங்கே சேரும்.</p></div></section>`;
   deck.scrollLeft=0;if(list.length)fit();show()};
 const go=d=>{goal=Math.max(0,Math.min(list.length-1,goal+d));deck.scrollTo({left:goal*deck.clientWidth,behavior:calm.matches?'auto':'smooth'})};
-const turn=d=>{const swap=()=>{const on=d.classList.toggle('back');d.setAttribute('aria-label',on?d.querySelector('.b b').innerText.replace(/\s+/g,' '):d.querySelector('.a b').innerText);
+const turn=d=>{const swap=()=>{const on=d.classList.toggle('back');d.setAttribute('aria-label',on?d.querySelector('.b b').innerText.replace(/\s+/g,' '):d.querySelector('.a b').innerText.replace(/\s+/g,' '));
     d.closest('.in').querySelector('.hint').textContent=on?'முன்பக்கத்திற்குத் தட்டுங்கள்':'சொற்கட்டைப் பார்க்கத் தட்டுங்கள்'};
   if(calm.matches||!d.animate)return swap();
   d.animate([{transform:'scaleX(1)'},{transform:'scaleX(.02)'}],{duration:130,easing:'ease-in'}).onfinish=()=>{swap();d.animate([{transform:'scaleX(.02)'},{transform:'scaleX(1)'}],{duration:190,easing:'ease-out'})}};
@@ -141,7 +149,7 @@ $('jati').hidden=new Set(CARDS.map(c=>c.j)).size<2;
 $('jati').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;jati=+b.dataset.j;for(const x of $('jati').children)x.setAttribute('aria-pressed',x===b);draw()});
 $('only').addEventListener('click',()=>{only=!only;$('only').setAttribute('aria-pressed',only);draw()});
 $('mix').addEventListener('click',()=>{if(mixed)mixed=null;else{mixed=[...CARDS];for(let i=mixed.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[mixed[i],mixed[k]]=[mixed[k],mixed[i]]}}$('mix').setAttribute('aria-pressed',!!mixed);draw()});
-$('mark').addEventListener('click',()=>{const f=list[cur].f;marks.has(f)?marks.delete(f):marks.add(f);save();show()});
+$('mark').addEventListener('click',()=>{const f=plain(list[cur]);marks.has(f)?marks.delete(f):marks.add(f);save();show()});
 $('prev').addEventListener('click',()=>go(-1));$('next').addEventListener('click',()=>go(1));
 deck.addEventListener('click',e=>{const d=e.target.closest('.drum');if(d)turn(d)});
 deck.addEventListener('scroll',()=>{const i=Math.max(0,Math.min(list.length-1,Math.round(deck.scrollLeft/deck.clientWidth)));if(i!==cur){cur=i;show()}
