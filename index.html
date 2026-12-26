@@ -64,6 +64,9 @@ header:has(#jati[hidden])~#deck{--top:84px}
 .long .pic{overflow:hidden}
 .drum.long .a b .new{margin-top:.5em}
 .drum.long .a b span:nth-last-child(n+5),.drum.long .a b span:nth-last-child(n+5)~span{line-height:1.36}
+.face em{font-style:normal;font-size:.62em;line-height:1.5;padding:.04em .5em 0;border-radius:.8em;background:#e9b862;color:var(--dark)}
+.a em{display:inline-block;margin-left:.45em;vertical-align:.16em}
+.b em{align-self:start;margin:.3em 0 0 -.5em;background:var(--f);color:var(--i)}
 .pic{position:absolute;inset:0}
 .long .face b{top:-6.6cqw;width:max-content}
 .drum.long .a b span{line-height:1.62}
@@ -108,7 +111,7 @@ nav button:disabled{opacity:.35}
 
 <script>
 {
-/* f = நினைவுச் சொல் (front), b = சொற்கட்டு (back): a space parts beats, | starts a new row and || a new part of the phrase on either side, / sets two groups in one row, a comma is a கார்வை.
+/* f = நினைவுச் சொல் (front), b = சொற்கட்டு (back): a space parts beats, | starts a new row and || a new part of the phrase on either side, / sets two groups in one row, *4 at the end of a row means it is said 4 times, a comma is a கார்வை.
    j = jati colour (3 4 5 7 9), n = count.
    was = the earlier front text of a corrected card, so a saved mark follows it. */
 const CARDS=[
@@ -128,11 +131,12 @@ const CARDS=[
  {f:'தரிகிட | நம்-தக | நம்தா கிட | கிட தக',b:'த ரி கி ட | தாங் , கி ட | த க த ரி | கி ட த க',j:4,n:16},
  {f:'கிடதக | நம்-தக | நம்தா கிட | கிட தக',b:'கி ட த க | தாங் , கி ட | த க த ரி | கி ட த க',j:4,n:16},
  {f:'நம்தீ நம்தீ | நம்-தக | நம்தா கிட | கிட தக',b:'த ரி கி ட | தாங் , கி ட | த க த ரி | கி ட த க',j:4,n:16},
+ {f:'நம்தொம்கிடதக *4 || நம்தா கிட | கிட தக',b:'தர் , கி ட த க *4 || த க த ரி | கி ட த க',j:4,n:32},
 ];
 const NAME={3:'திஸ்ரம்',4:'சதுஸ்ரம்',5:'கண்டம்',7:'மிஸ்ரம்',9:'சங்கீர்ணம்'};
 const $=i=>document.getElementById(i),deck=$('deck'),calm=matchMedia('(prefers-reduced-motion:reduce)');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const plain=c=>c.f.replace(/\s*\|+\s*/g,' ');
+const plain=c=>c.f.replace(/\s*\|+\s*/g,' ').replace(/\*(\d+)/g,'×$1');
 const LONG=10; /* text under 10% of the drum's width moves to the rounded card */
 let marks=new Set(),jati=0,only=false,mixed=null,list=[],cur=0,goal=0,timer;
 try{marks=new Set(JSON.parse(localStorage.getItem('konnakol-marks'))||[])}catch(e){}
@@ -156,8 +160,9 @@ const panel=(bg,line,head,tint)=>{
 const PIC={round:[front,back],
  long:[panel('#1a1012','#e0a94f',toppi,'#e9b862'),panel('#fff3d8','#c08a4a',front,'var(--f)')]};
 
+const times=s=>{const m=s.match(/^(.*?)\s*\*(\d+)\s*$/);return m?[m[1],`<em>×${m[2]}</em>`]:[s,'']};
 const beats=g=>'<span class="grp">'+g.trim().split(/\s+/).map(s=>/^[,;]+$/.test(s)?'<i class="rest">&nbsp;</i>':`<i>${esc(s)}</i>`).join('')+'</span>';
-const rows=b=>b.split('||').map((part,k)=>part.split('|').map((r,i)=>`<span class="row${k&&!i?' new':''}">${r.split('/').map(beats).join('')}</span>`).join('')).join('');
+const rows=b=>b.split('||').map((part,k)=>part.split('|').map((r,i)=>`<span class="row${k&&!i?' new':''}">${times(r)[0].split('/').map(beats).join('')}${times(r)[1]}</span>`).join('')).join('');
 const card=c=>`<section class="card j${c.j}"><div class="in"><button class="drum" aria-label="${esc(plain(c))}"><span class="face a"><span class="pic">${front}</span><b>${esc(plain(c))}</b></span><span class="face b"><span class="pic">${back}</span><b>${rows(c.b)}</b></span></button><p class="cap"><strong>${NAME[c.j]} · ${c.n}${c.s?'<small> மாதிரி</small>':''}</strong><span class="hint">சொற்கட்டைப் பார்க்கத் தட்டுங்கள்</span></p></div></section>`;
 
 /* Sizes are in % of the drum (cqw), so one measurement holds at every screen size. */
@@ -165,7 +170,7 @@ const size=(el,room,max)=>{el.style.fontSize='10cqw';const o=el.getBoundingClien
   for(const l of el.children){const q=l.getBoundingClientRect();r=Math.max(r,Math.hypot(q.width/2,Math.max(y-q.top,q.bottom-y)))}
   /* round head: every line fits the circle at its own height; rounded card: the space between the strings and the drum */
   return Math.min(max,el.closest('.long')?10*Math.min(.85*box.width/o.width,.54*box.height/o.height):5*room*box.width/r)};
-const lines=l=>l.map((s,i)=>s.trim()?`<span${i&&!l[i-1].trim()?' class="new"':''}>${esc(s.trim())}</span>`:'').join('');
+const lines=l=>l.map((s,i)=>s.trim()?`<span${i&&!l[i-1].trim()?' class="new"':''}>${esc(times(s.trim())[0])}${times(s)[1]}</span>`:'').join('');
 const fit=()=>deck.querySelectorAll('.drum').forEach((d,k)=>{
   const a=d.querySelector('.a b'),b=d.querySelector('.b b'),f=list[k].f,w=f.trim().split(/\s+/),ways=[];
   if(f.includes('|'))ways.push(f.split('|'));
