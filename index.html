@@ -42,7 +42,7 @@ h1{margin:0;font-size:clamp(17px,4.9vw,24px);white-space:nowrap;font-weight:700;
 </style>
 <header>
   <div class="top">
-    <div><h1>கொன்னக்கோல் அட்டைகள்</h1><p>அட்டை <span id="pos"></span></p></div>
+    <div><h1>கொன்னக்கோல் அட்டைகள்</h1><p>அட்டை <span id="pos"></span> · <strong id="mode" aria-live="polite">வரிசையாக</strong></p></div>
     <button id="only" aria-pressed="false" aria-label="மீண்டும் பயில வேண்டியவை மட்டும்"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M2 1h12v16l-6-5-6 5z" fill="currentColor"/></svg><span id="num">0</span></button>
   </div>
   <div id="jati" role="group" aria-label="ஜாதி"></div>
@@ -224,7 +224,7 @@ $('jati').innerHTML='<button data-j="0" aria-pressed="true">அனைத்த�
 $('jati').hidden=new Set(CARDS.map(c=>c.j)).size<2;
 $('jati').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;jati=+b.dataset.j;for(const x of $('jati').children)x.setAttribute('aria-pressed',x===b);draw()});
 $('only').addEventListener('click',()=>{only=!only;$('only').setAttribute('aria-pressed',only);draw()});
-$('mix').addEventListener('click',()=>{if(mixed)mixed=null;else{mixed=[...CARDS];for(let i=mixed.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[mixed[i],mixed[k]]=[mixed[k],mixed[i]]}}$('mix').classList.toggle('mixed',!!mixed);$('mixt').textContent=mixed?'வரிசையாக':'வரிசை மாற்றி';draw()});
+$('mix').addEventListener('click',()=>{if(mixed)mixed=null;else{mixed=[...CARDS];for(let i=mixed.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[mixed[i],mixed[k]]=[mixed[k],mixed[i]]}}$('mix').classList.toggle('mixed',!!mixed);$('mode').textContent=mixed?'வரிசை மாற்றி':'வரிசையாக';$('mixt').textContent=mixed?'வரிசையாக':'வரிசை மாற்றி';draw()});
 $('mark').addEventListener('click',()=>{const f=plain(list[cur]);marks.has(f)?marks.delete(f):marks.add(f);save();show()});
 $('prev').addEventListener('click',()=>go(-1));$('next').addEventListener('click',()=>go(1));
 deck.addEventListener('click',e=>{const d=e.target.closest('.drum');if(d)turn(d)});
