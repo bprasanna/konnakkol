@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>கொன்னக்கோல் அட்டைகள்</title>
-<meta name="claude:search" content="Tamil flashcards for mridangam konnakol practice on a phone. Each card is a drawn mridangam head: the black patch shows a mnemonic, and a tap turns the drum over to show the solkattu beat by beat. Long phrases sit on a rounded card with the mridangam head, sound ripples and notes behind them. Swipe between cards, filter by jati (3, 4, 5, 7, 9), shuffle, and mark cards to practise again. Each jati has its own bright silk colour. Also: solkattu flash cards, rhythm syllable deck.">
+<meta name="claude:search" content="Tamil flashcards for mridangam konnakol practice on a phone. Each card is a drawn mridangam head: the black patch shows a mnemonic, and a tap turns the drum over to show the solkattu beat by beat. Long phrases sit on a rounded card with the mridangam head, sound ripples and notes behind them. Swipe between cards, filter by jati (3, 4, 5, 7, 9), shuffle, and mark cards to practise again. Each jati has its own colour, with a soft turmeric yellow for chatusram. Also: solkattu flash cards, rhythm syllable deck.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@500;700&family=Baloo+Thambi+2:wght@800&display=swap">
 <style>
 /* Each card is a mridangam: black sōru head in front, pale toppi head behind. Field colour = jati. */
 :root{color-scheme:light dark;--hide:#ecd3a2;--hide2:#f7e8c8;--dark:#2a1503;--say:"Baloo Thambi 2","Tamil Sangam MN","Noto Sans Tamil",sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-.j3{--f:light-dark(#f2b01e,#c4880f);--i:#2a1503}
-.j4{--f:light-dark(#be2a1c,#861a10);--i:#fff6e4}
+.j3{--f:light-dark(#be2a1c,#861a10);--i:#fff6e4}
+/* turmeric yellow, kept muted; --k is the kumkum accent on cream, --d the brown its shadows lean to */
+.j4{--f:light-dark(#e3bb62,#c39840);--i:#2a1503;--k:#a63c1c;--d:#7a4a10}
 .j5{--f:light-dark(#0a6c86,#074a5d);--i:#fff6e4}
 .j7{--f:light-dark(#b81c66,#7d1145);--i:#fff6e4}
 .j9{--f:light-dark(#56329a,#38206b);--i:#fff6e4}
@@ -52,11 +53,11 @@ h1{margin:0;font-size:clamp(17px,4.9vw,24px);white-space:nowrap;font-weight:700;
 header:has(#jati[hidden])~#deck{--top:84px}
 #deck::-webkit-scrollbar{display:none}
 .card{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;container-type:size;padding-top:var(--top);color:var(--i);
- --ray:color-mix(in srgb,var(--f) 86%,#000);
+ --ray:color-mix(in srgb,var(--f) 86%,var(--d,#000));
  background:repeating-conic-gradient(from 0deg at 50% calc(50% + var(--top)/2 - 32px),var(--ray) 0 2.4deg,var(--f) 2.4deg 9deg)}
 .in{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,3cqh,26px)}
 .drum{position:relative;display:block;width:min(93cqw,72cqh,540px);aspect-ratio:1;border-radius:50%;container-type:inline-size;flex:none}
-.drum::before{content:"";position:absolute;inset:0;border-radius:50%;background:color-mix(in srgb,var(--f) 62%,#000);transform:translate(2.5%,4%)}
+.drum::before{content:"";position:absolute;inset:0;border-radius:50%;background:color-mix(in srgb,var(--f) 50%,color-mix(in srgb,var(--d,#000) 70%,#000));transform:translate(2.5%,4%)}
 .drum svg{position:absolute;inset:0;width:100%;height:100%}
 .drum.long{width:min(93cqw,62cqh,480px);aspect-ratio:40/51}
 .drum.long,.drum.long::before,.long .pic{border-radius:8.5%/6.67%}
@@ -66,10 +67,10 @@ header:has(#jati[hidden])~#deck{--top:84px}
 .drum.long .a b span:nth-last-child(n+5),.drum.long .a b span:nth-last-child(n+5)~span{line-height:1.36}
 .face em{font-style:normal;font-size:.62em;line-height:1.5;padding:.04em .5em 0;border-radius:.8em;background:#e9b862;color:var(--dark)}
 .a em{display:inline-block;margin-left:.45em;vertical-align:.16em}
-.b em{align-self:start;margin:.3em 0 0 -.5em;background:var(--f);color:var(--i)}
+.b em{align-self:start;margin:.3em 0 0 -.5em;background:var(--k,var(--f));color:#fff6e4}
 .face .rep{display:flex;align-items:center;gap:.42em}
 .face .set{display:grid;justify-items:center;margin:0;padding-right:.42em;border-right:.08em solid #e9b862;border-radius:0 .7em .7em 0}
-.b .set{gap:.32em;border-color:var(--f)}
+.b .set{gap:.32em;border-color:var(--k,var(--f))}
 .face .rep em{align-self:center;margin:0;vertical-align:0}
 .pic{position:absolute;inset:0}
 .long .face b{top:-6.6cqw;width:max-content}
@@ -87,7 +88,7 @@ header:has(#jati[hidden])~#deck{--top:84px}
 .b .pair{justify-items:start}
 .b .new{margin-top:.34em}
 .row i{font-style:normal;display:grid;justify-items:center;min-width:.72em;white-space:nowrap}
-.row i::after{content:"";width:.2em;height:.2em;border-radius:50%;background:var(--f);margin-top:.02em}
+.row i::after{content:"";width:.2em;height:.2em;border-radius:50%;background:var(--k,var(--f));margin-top:.02em}
 .row i:first-child::after{width:.56em;border-radius:.1em}
 .row .rest::after{background:none;border:.05em solid var(--dark)}
 .cap{text-align:center;margin:0}
@@ -177,7 +178,7 @@ const panel=(bg,line,head,tint)=>{
   return `<svg viewBox="0 0 400 510" aria-hidden="true"><rect width="400" height="510" fill="${bg}"/><g fill="none" stroke="${line}" stroke-width="2">${rip}</g><g fill="none" stroke="${line}" stroke-opacity=".6" stroke-width="1.500">${str}</g><g fill="${tint}">${note(34,3)}${note(196,2,1)}${note(330,3)}</g>
 <circle cx="207" cy="494" r="107" fill="#3a1606" fill-opacity=".32"/>${head.replace('<svg','<svg x="93" y="379" width="214" height="214"')}</svg>`};
 const PIC={round:[front,back],
- long:[panel('#1a1012','#e0a94f',toppi,'#e9b862'),panel('#fff3d8','#c08a4a',front,'var(--f)')]};
+ long:[panel('#1a1012','#e0a94f',toppi,'#e9b862'),panel('#fff3d8','#c08a4a',front,'var(--k,var(--f))')]};
 
 const times=s=>{const m=s.match(/^(.*?)\s*\*(\d+)\s*$/);return m?[m[1],`<em>×${m[2]}</em>`]:[s,'']};
 const beats=g=>'<span class="grp">'+g.trim().split(/\s+/).map(s=>/^[,;]+$/.test(s)?'<i class="rest">&nbsp;</i>':`<i>${esc(s)}</i>`).join('')+'</span>';
