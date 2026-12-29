@@ -90,6 +90,8 @@ header:has(#jati[hidden])~#deck{--top:84px}
 .row i{font-style:normal;display:grid;justify-items:center;min-width:.72em;white-space:nowrap}
 .row i::after{content:"";width:.2em;height:.2em;border-radius:50%;background:var(--k,var(--f));margin-top:.02em}
 .row i:first-child::after{width:.56em;border-radius:.1em}
+.row .fast{position:relative}
+.row .fast::before{content:"";position:absolute;top:-.07em;left:.04em;right:.04em;height:.07em;border-radius:.04em;background:var(--k,var(--f))}
 .row .rest::after{background:none;border:.05em solid var(--dark)}
 .cap{text-align:center;margin:0}
 .cap strong{display:block;font-size:clamp(24px,7cqw,34px);line-height:1.15;font-weight:700}
@@ -118,7 +120,7 @@ nav button:disabled{opacity:.35}
 
 <script>
 {
-/* f = நினைவுச் சொல் (front), b = சொற்கட்டு (back): a space parts beats, | starts a new row and || a new part of the phrase on either side, / sets two groups in one row, *4 at the end of a part means that whole part is said 4 times, a comma is a கார்வை.
+/* f = நினைவுச் சொல் (front), b = சொற்கட்டு (back): a space parts beats, | starts a new row and || a new part of the phrase on either side, / sets two groups in one row, *4 at the end of a part means that whole part is said 4 times, a comma is a கார்வை, த+ரி puts two fast syllables in one beat (drawn with a line above).
    j = jati colour (3 4 5 7 9), n = count.
    was = the earlier front text of a corrected card, so a saved mark follows it. */
 const CARDS=[
@@ -152,6 +154,7 @@ const CARDS=[
  {f:'தொம்தின்தீ | நம்தொம்தொம்தீ | நம்தாகிடகிடதக',b:'த ளாங் , கு | த க தி ன | த க த ரி | கி ட த க',j:4,n:16},
  {f:'ஜம்கிடதக | தகிடதி | நம்தொம்தொம்தின்தீ',b:'தாம் , த ரி கி ட | த ரி கி ட | த க த ளாங் , கு',j:4,n:16},
  {f:'நம்தாதீதின் | கிடதி | நம்தாகிடகிடதக',b:'த க த தின் , | த கி ட | த க த ரி | கி ட த க',j:4,n:16},
+ {f:'தின்தக | நம்தொம்தொம்தீ *3 || ஜம்கிடதக | நம்தொம்கிடதக',b:'தாங் , கி ட | த க தி ன *3 || தாம் , த+ரி கி+ட | தத் தொம் த+ரி கி+ட',j:4,n:32},
 ];
 const NAME={3:'திஸ்ரம்',4:'சதுஸ்ரம்',5:'கண்டம்',7:'மிஸ்ரம்',9:'சங்கீர்ணம்'};
 const $=i=>document.getElementById(i),deck=$('deck'),calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -181,7 +184,7 @@ const PIC={round:[front,back],
  long:[panel('#1a1012','#e0a94f',toppi,'#e9b862'),panel('#fff3d8','#c08a4a',front,'var(--k,var(--f))')]};
 
 const times=s=>{const m=s.match(/^(.*?)\s*\*(\d+)\s*$/);return m?[m[1],`<em>×${m[2]}</em>`]:[s,'']};
-const beats=g=>'<span class="grp">'+g.trim().split(/\s+/).map(s=>/^[,;]+$/.test(s)?'<i class="rest">&nbsp;</i>':`<i>${esc(s)}</i>`).join('')+'</span>';
+const beats=g=>'<span class="grp">'+g.trim().split(/\s+/).map(s=>/^[,;]+$/.test(s)?'<i class="rest">&nbsp;</i>':s.includes('+')?`<i class="fast">${s.split('+').map(esc).join('\u2009')}</i>`:`<i>${esc(s)}</i>`).join('')+'</span>';
 /* parts() lays out either side; a repeated part of several rows gets a bracket beside it. */
 const parts=(s,row)=>s.split('||').map((part,k)=>{const [t,em]=times(part.trim()),rs=t.split('|');
   return em&&rs.length>1?`<span class="rep${k?' new':''}"><span class="set">${rs.map(x=>row(x,'','')).join('')}</span>${em}</span>`:rs.map((x,i)=>row(x,k&&!i?' new':'',i===rs.length-1?em:'')).join('')}).join('');
