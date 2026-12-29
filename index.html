@@ -206,7 +206,7 @@ const fit=()=>deck.querySelectorAll('.drum').forEach((d,k)=>{
 const save=()=>{try{localStorage.setItem('konnakol-marks',JSON.stringify([...marks]))}catch(e){}};
 const show=()=>{const c=list[cur];
   document.body.className='j'+(c?c.j:jati||4);
-  $('pos').textContent=c?`${cur+1} / ${list.length}`:'0';
+  $('pos').textContent=c?`${CARDS.indexOf(c)+1} / ${CARDS.length}`:'0'; /* the card's own number, whatever the order */
   $('num').textContent=marks.size;
   $('mark').disabled=!c;$('mark').setAttribute('aria-pressed',!!c&&marks.has(plain(c)));
   $('prev').disabled=cur<1;$('next').disabled=cur>=list.length-1};
