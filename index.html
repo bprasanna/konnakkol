@@ -111,7 +111,7 @@ nav button:disabled{opacity:.35}
 <nav aria-label="கட்டுப்பாடுகள்"><div>
   <button id="prev"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M16 5l-8 8 8 8"/></svg>முந்தைய</button>
   <button id="mix"><svg viewBox="0 0 26 26" aria-hidden="true"><path class="off" d="M3 7h4c6 0 6 12 12 12h4M3 19h4c2 0 3.300-1.300 4.300-3M14.700 10c1-1.700 2.300-3 4.300-3h4M20 4l3 3-3 3M20 16l3 3-3 3"/><path class="on" d="M3 8h19M3 18h19M19 5l3 3-3 3M19 15l3 3-3 3"/></svg><span id="mixt">வரிசை மாற்றி</span></button>
-  <button id="mark" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true"><path class="fill" d="M7 4h12v18l-6-5-6 5z"/></svg>மீண்டும் பயில்</button>
+  <button id="mark" aria-pressed="false"><svg viewBox="0 0 26 26" aria-hidden="true"><path class="fill" d="M7 4h12v18l-6-5-6 5z"/></svg>மீண்டும் பயில</button>
   <button id="next"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M10 5l8 8-8 8"/></svg>அடுத்த</button>
 </div></nav>
 
@@ -211,7 +211,7 @@ const show=()=>{const c=list[cur];
   $('prev').disabled=cur<1;$('next').disabled=cur>=list.length-1};
 const draw=()=>{
   list=(mixed||CARDS).filter(c=>(!jati||c.j===jati)&&(!only||marks.has(plain(c))));cur=goal=0;
-  deck.innerHTML=list.length?list.map(card).join(''):`<section class="card j${jati||4}"><div class="in"><p class="none">இங்கே அட்டைகள் இல்லை. ஒரு அட்டையில் “மீண்டும் பயில்” என்பதைத் தட்டினால் அது இங்கே சேரும்.</p></div></section>`;
+  deck.innerHTML=list.length?list.map(card).join(''):`<section class="card j${jati||4}"><div class="in"><p class="none">இங்கே அட்டைகள் இல்லை. ஒரு அட்டையில் “மீண்டும் பயில” என்பதைத் தட்டினால் அது இங்கே சேரும்.</p></div></section>`;
   deck.scrollLeft=0;if(list.length)fit();show()};
 const go=d=>{goal=Math.max(0,Math.min(list.length-1,goal+d));deck.scrollTo({left:goal*deck.clientWidth,behavior:calm.matches?'auto':'smooth'})};
 const turn=d=>{const swap=()=>{const on=d.classList.toggle('back');d.setAttribute('aria-label',on?d.querySelector('.b b').innerText.replace(/\s+/g,' '):d.querySelector('.a b').innerText.replace(/\s+/g,' '));
